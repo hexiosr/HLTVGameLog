@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# PyInstaller
+build/
+dist/
+*.spec.bak
+
+# runtime data (match list cache, tokens, debug logs, webview cache)
+data/
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HLTV Game Log 小窗</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- invisible edge/corner zones: window resize for the borderless shell -->
+<div class="ez ez-n" data-ez="n"></div><div class="ez ez-s" data-ez="s"></div>
+<div class="ez ez-w" data-ez="w"></div><div class="ez ez-e" data-ez="e"></div>
+<div class="ez ez-nw" data-ez="nw"></div><div class="ez ez-ne" data-ez="ne"></div>
+<div class="ez ez-sw" data-ez="sw"></div><div class="ez ez-se" data-ez="se"></div>
+<header id="toolbar">
+  <button id="syncBtn" class="tool-btn icon" title="从 HLTV 同步比赛列表">
+    <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 8 8h-2a6 6 0 1 1-6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+  </button>
+  <button id="topBtn" class="tool-btn icon hidden" title="窗口置顶开关">
+    <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M16 9V4h1a1 1 0 0 0 0-2H7a1 1 0 0 0 0 2h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H18v-2c-1.66 0-3-1.34-3-3z"/></svg>
+  </button>
+  <label id="mlTbdToggle" class="tool-btn tool-toggle" title="显示还没有确定对阵的比赛">
+    <input type="checkbox" id="mlShowTbd"> 显示未定对阵 <span id="mlTbdCount"></span>
+  </label>
+  <button id="mlFoldBtn" class="tool-btn" title="一键折叠/展开所有赛事">折叠赛事</button>
+  <button id="mlToggleBtn" class="tool-btn narrow-only" title="显示/隐藏比赛列表">列表</button>
+  <div class="toolbar-spacer" data-drag title="按住拖动窗口"></div>
+  <div id="winControls" class="win-controls hidden">
+    <button id="winMin" class="win-btn" title="最小化">─</button>
+    <button id="winMax" class="win-btn" title="最大化 / 还原">□</button>
+    <button id="winClose" class="win-btn win-close" title="关闭">✕</button>
+  </div>
+</header>
+<main id="stageWrap">
+  <aside id="leftCol">
+    <aside id="matchList">
+      <div class="panel-head">
+        <span class="panel-title">比赛列表</span>
+        <span id="mlStatus">…</span>
+      </div>
+      <div id="mlBody" class="ml-body"></div>
+    </aside>
+  </aside>
+  <div id="mlResizer" title="拖动调整侧栏宽度，双击复位"></div>
+  <aside id="sbCol">
+    <div id="sbSection">
+      <div id="sbBody"></div>
+    </div>
+    <div id="logResizer" title="拖动调整计分板与击杀信息高度，双击复位"></div>
+  </aside>
+  <div id="sbResizer" title="拖动调整宽度，双击复位"></div>
+  <div id="stage">
+    <div id="scorebar" class="hidden"></div>
+    <div id="liveArea">
+      <div id="logBg"></div>
+      <div id="logModule">
+        <div id="liveHead">
+          <span class="live-label">Game log</span>
+          <span id="connState"></span>
+          <span class="live-spacer"></span>
+          <span id="mapName">Minimap</span>
+          <span id="bombState"></span>
+        </div>
+        <div id="log" class="gamelog"></div>
+      </div>
+      <div id="liveMain">
+        <div id="minimap"></div>
+      </div>
+    </div>
+    <div id="playerBar" class="hidden"></div>
+  </div>
+  <div id="emptyHint" class="empty-hint">
+    <div class="hint-box">
+      <h2>HLTV 实时 Game Log 小窗</h2>
+      <p>左侧比赛列表会自动从 HLTV 同步（点「↻」立即刷新），点任意比赛即可实时查看它的 game log、小地图与比分。</p>
+    </div>
+  </div>
+</main>
+<script src="socketio.min.js"></script>
+<script src="app.js" type="module"></script>
+</body>
+</html>
