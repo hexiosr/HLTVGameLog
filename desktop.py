@@ -457,13 +457,16 @@ def sync_matches():
 
 
 def auto_sync_loop():
-    """60s automatic match-list sync (hidden window is reused between runs)."""
+    """Sync immediately on launch (so a fresh start never shows stale cache),
+    then every 60s. The hidden window is reused between runs."""
+    # Give the webview a moment to come up before the first hidden-window scrape
+    time.sleep(2)
     while True:
-        time.sleep(60)
         try:
             sync_matches_async()
         except Exception:
             pass
+        time.sleep(60)
 
 
 def sync_matches_async():

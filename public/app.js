@@ -912,7 +912,9 @@ function renderPositions() {
       const el = document.createElement('div');
       el.className = 'mm-dot ' + (pl.side === 'TERRORIST' ? 't' : 'ct');
       el.title = pl.name;
-      el.innerHTML = '<span class="mm-dot-core"></span><span class="mm-dot-c4" hidden>' + C4_SVG + '</span>';
+      el.innerHTML = '<span class="mm-dot-core"></span>'
+        + `<span class="mm-dot-name">${esc(pl.name || '')}</span>`
+        + '<span class="mm-dot-c4" hidden>' + C4_SVG + '</span>';
       ds = { el, gx: pl.x, gy: pl.y, x: 0, y: 0, nick: pl.name, hp: pl.hp, hasBomb: pl.hasBomb };
       const pt = proj([ds.gx, ds.gy], mmMap, mmWidth) || [0, 0];
       ds.x = pt[0]; ds.y = pt[1]; // new dots appear at their real spot, no fly-in
@@ -1124,16 +1126,24 @@ function renderScoreboard(mc) {
   const iconTop = (rIdx, winnerSide) => (winnerSide === 'CT') !== flippedAt(rIdx);
   // fixed pitch like HLTV's strip (~38px, shrinks only in narrow columns);
   // slots pack from the left and do not stretch across the full width
+  // HLTV draws the half/OT dividers at FIXED slots from the very first round —
+  // the 12|13 line is always there even before round 13 is played. Derive it
+  // from the slot index, not from how many rounds happened so far.
+  const isBoundarySlot = (roundNo) =>
+    roundNo === 13 || (roundNo >= 25 && (roundNo - 25) % 3 === 0); // halftime; OT every 3
   const roundSlot = (r, i) => {
+    const roundNo = i + 1;
+    const sep = isBoundarySlot(roundNo) ? '<div class="dsep"></div>' : '';
+    if (!r) return `${sep}<div class="dslot empty"></div>`; // future round: keep the pitch
     const tint = r.winner === 'CT' ? 'wct' : 'wt';
     const kind = WIN_ICON[r.winType] || 'skull';
-    const rowCls = iconTop(i + 1, r.winner) ? 'rowCT' : 'rowT';
-    // vertical divider where sides swapped (12|13 halftime, OT boundaries) —
-    // HLTV marks these with a short line between slots
-    const sep = i > 0 && swapsAfter(i) !== swapsAfter(i + 1) ? '<div class="dsep"></div>' : '';
-    return `${sep}<div class="dslot ${rowCls}" title="R${i + 1} · ${esc(r.winType || '')}"><span class="dwin ${tint}">${WIN_SVG[kind]}</span></div>`;
+    const rowCls = iconTop(roundNo, r.winner) ? 'rowCT' : 'rowT';
+    return `${sep}<div class="dslot ${rowCls}" title="R${roundNo} · ${esc(r.winType || '')}"><span class="dwin ${tint}">${WIN_SVG[kind]}</span></div>`;
   };
-  const historyHtml = `<div class="roundHistory"><div class="dline">${rounds.map(roundSlot).join('')}</div></div>`;
+  // always render through the halftime slot so the 12|13 divider is visible
+  const slotCount = Math.max(13, rounds.length);
+  const historyHtml = `<div class="roundHistory"><div class="dline">`
+    + `${Array.from({ length: slotCount }, (_, i) => roundSlot(rounds[i], i)).join('')}</div></div>`;
 
   const teamTable = (sideKey, headerCls, playerCls, label, logoUrl) => {
     const headRow = `<thead class="${headerCls}"><tr class="row">`
@@ -1345,6 +1355,7 @@ const mlBody = $('#mlBody');
 const mlStatus = $('#mlStatus');
 let matchList = [];
 let listSig = '';
+let bootAutoPicked = false; // auto-open the first live match once, then never steal the user's selection
 const DAY = 86400000;
 const fmtRowTime = (m) => {
   const score = (m.time || '').match(/^\d{1,2}\s*-\s*\d{1,2}$/);
@@ -1374,6 +1385,15 @@ async function pollList() {
     const tstr = t ? `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}:${p2(t.getSeconds())}` : null;
     mlStatus.textContent = tstr ? `同步于 ${tstr} · ${matchList.length} 场` : '尚未同步';
     renderList();
+    // on a fresh launch open the first live match automatically; if nothing is
+    // live, stay on the empty hint. Wait for a FRESH sync (the cache loaded at
+    // startup is from the previous run and its live flags are stale), then try
+    // once only — never override a match the user picked.
+    if (!bootAutoPicked && !activeId && d.updatedAt && Date.now() - d.updatedAt < 90 * 1000) {
+      bootAutoPicked = true;
+      const live = matchList.filter((m) => m.live).sort((a, b) => (a.unix || 0) - (b.unix || 0));
+      if (live.length) addMatch(live[0].id);
+    }
   } catch {
     mlStatus.textContent = '同步服务不可用';
   }
@@ -1803,6 +1823,13 @@ placeLogModule();
 loadStore();
 pollList();
 setInterval(pollList, 30000);
+// startup: poll faster for the first ~20s so the fresh sync + auto-select
+// shows up promptly instead of waiting for the next 30s tick
+let bootPolls = 0;
+const bootPollTimer = setInterval(() => {
+  if (++bootPolls >= 7 || bootAutoPicked) { clearInterval(bootPollTimer); return; }
+  pollList();
+}, 3000);
 setInterval(tickDots, 30); // dot glide loop; runs independently of rAF throttling
 startMinimapDiag();
 window.addEventListener('resize', () => {

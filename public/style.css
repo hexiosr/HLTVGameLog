@@ -695,7 +695,7 @@ body.native-frame #toolbar button, body.native-frame #toolbar input { cursor: po
   max-width: 100%; max-height: 100%; display: block; user-select: none;
   filter: var(--map-filter);
 }
-.mm-wrap { position: relative; }
+.mm-wrap { position: relative; margin: auto; flex: none; }
 .mm-markers { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .mm-dots { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .mm-marker { position: absolute; transform: translate(-50%, -50%); }
@@ -745,6 +745,16 @@ body.native-frame #toolbar button, body.native-frame #toolbar input { cursor: po
   box-sizing: border-box;
 }
 .mm-dot.t .mm-dot-core { background: var(--t); }
+/* player name under each radar dot — HLTV live radar labels every player */
+.mm-dot .mm-dot-name {
+  position: absolute; left: 0; top: 9px;
+  transform: translateX(-50%);
+  color: #fff; font-size: 9px; font-weight: 600; line-height: 1;
+  white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+.mm-dot.t .mm-dot-name { color: #ffd76a; }
+.mm-dot.ct .mm-dot-name { color: #a9d8ff; }
 .mm-dot .mm-dot-c4 {
   position: absolute; left: 3px; top: -9px;
   font-size: 10px; line-height: 1;
